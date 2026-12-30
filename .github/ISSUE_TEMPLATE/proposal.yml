@@ -1,0 +1,22 @@
+name: Feature request
+description: Describe a deployment or maintenance need.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For suspected vulnerabilities, follow the security policy under Security → Policy.
+        Omit credentials, identifiers, private names, raw logs and parameter files.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Identify the component and the limitation you encounter.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would success look like?
+      description: Describe an observable result and any constraints on permissions, platform ownership or lifecycle.
+    validations:
+      required: true

@@ -1,0 +1,85 @@
+name: Validate Bicep
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "compute/**"
+      - "app-attach/**"
+      - "image-builder/**"
+      - "bicepconfig.json"
+      - ".github/workflows/validate.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "compute/**"
+      - "app-attach/**"
+      - "image-builder/**"
+      - "bicepconfig.json"
+      - ".github/workflows/validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile Bicep
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Bicep CLI
+        run: |
+          az bicep install
+          az bicep version
+
+      - name: Compile Bicep entrypoints
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for file in \
+            infra/main.bicep \
+            compute/main.bicep \
+            app-attach/main.bicep \
+            image-builder/main.bicep \
+            image-builder/gallery.bicep; do
+            [[ "$file" == "app-attach/main.bicep" && ! -e app-attach ]] && continue
+            echo "Compiling $file"
+
+            az bicep build \
+              --file "$file" \
+              --stdout > /dev/null
+          done
+
+      - name: Compile environment parameters
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -t files < <(git ls-files -- \
+            'infra/**/*.bicepparam' \
+            'compute/**/*.bicepparam' \
+            'app-attach/**/*.bicepparam' \
+            'image-builder/**/*.bicepparam')
+
+          if ((${#files[@]} == 0)); then
+            echo "::error::No .bicepparam files found"
+            exit 1
+          fi
+
+          for file in "${files[@]}"; do
+            echo "Compiling $file"
+
+            az bicep build-params \
+              --file "$file" \
+              --stdout > /dev/null
+          done

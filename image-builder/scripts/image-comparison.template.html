@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Image Candidate Comparison</title>
+<style>
+  :root {
+    color-scheme: light; --ink: #182a42; --muted: #48617d; --border: #d9e5f2;
+    --canvas: #f2f7fc; --blue: #07559e; --panel: #fff; --accent: #006fce;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  header { background: linear-gradient(105deg, #082647, #075eaa); color: #fff; }
+  header > div, main { max-width: 1240px; margin-inline: auto; padding: 28px clamp(16px, 4vw, 44px); }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.13; margin-block: 6px 12px; }
+  h2 { font-size: 21px; margin-block-end: 12px; }
+  h3 { font-size: 17px; }
+  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  section, .card, details { margin-block-end: 18px; }
+  .card, .panel, details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card { border-top: 4px solid var(--accent); }
+  .artifact { overflow-wrap: anywhere; font: .84rem/1.45 ui-monospace, Consolas, monospace; margin-block: 9px 13px; }
+  dl { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr); gap: 3px 9px; margin: 0; }
+  dt { color: var(--muted); font-size: 12px; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .callout { border-inline-start: 4px solid #856000; background: #fffaf0; }
+  .callout ul, details ul { margin: 8px 0 0; padding-inline-start: 20px; overflow-wrap: anywhere; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
+  table { width: 100%; min-width: 650px; border-collapse: collapse; text-align: start; }
+  caption { padding: 11px 12px; text-align: left; background: #fff; font-weight: 650; color: var(--blue); }
+  th, td { padding: 9px 12px; vertical-align: top; border-block-start: 1px solid var(--border); text-align: left; overflow-wrap: anywhere; }
+  thead { background: #edf5fe; }
+  thead th { white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #f8fbff; }
+  tbody th { min-width: 125px; }
+  td small, th small { display: block; color: var(--muted); font-weight: normal; margin-top: 3px; }
+  .badge { padding: 2px 8px; border-radius: 16px; display: inline-block; background: #e8eff8; color: #2d435e; font-size: 12px; font-weight: 700; }
+  [data-state="Added"] .badge, [data-state="Updated"] .badge { background: #daf4e8; color: #10503a; }
+  [data-state="Changed"] .badge { background: #dcefff; color: #074d87; }
+  [data-state="Removed"] .badge, [data-state="Downgraded"] .badge { background: #fde7e7; color: #84242a; }
+  [data-state="Unknown"] .badge { background: #ffedc8; color: #674300; }
+  .muted { color: var(--muted); font-size: 13px; margin-block-start: 3px; }
+  .cell { margin-block-end: 6px; }
+  .cell + .cell { border-block-start: 1px dashed var(--border); padding-block-start: 6px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-block: 10px; }
+  .controls[hidden], tr[hidden] { display: none; }
+  input, select { font: inherit; border: 1px solid #839db8; border-radius: 5px; background: #fff; color: var(--ink); padding: 5px 8px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  pre { background: #f4f8fc; padding: 12px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media print {
+    :root { --canvas: #fff; --ink: #000; --muted: #333; }
+    header { background: none; color: #000; border-bottom: 1px solid #aaa; }
+    header > div, main { padding: 12px 0; }
+    .controls { display: none !important; }
+    .table-wrap { overflow: visible; }
+    th, td { padding: 4px; min-width: 0 !important; }
+    table { min-width: 0; table-layout: fixed; font-size: 9pt; }
+    thead th { white-space: normal; }
+    thead { display: table-header-group; }
+    tr, .card { break-inside: avoid; }
+    #software-table tr[hidden] { display: table-row; }
+    details:not([open]) > :not(summary) { display: block; }
+    details::details-content { content-visibility: visible; }
+  }
+</style>
+</head>
+<body>
+<header><div>
+  <p class="eyebrow">Azure Virtual Desktop &middot; Image Builder</p>
+  <h1>Image Candidate Comparison</h1>
+  <p>Offline evidence review &nbsp;&middot;&nbsp; Generated {{Generated}}</p>
+</div></header>
+<main>
+  <div class="grid">
+    <article class="card"><h2>Baseline</h2>{{Baseline}}</article>
+    <article class="card"><h2>Candidate</h2>{{Candidate}}</article>
+  </div>
+  <section class="panel callout" aria-labelledby="limitations"><h2 id="limitations">Evidence boundaries</h2><ul>{{Limitations}}</ul></section>
+  <section aria-label="Change summary by section">
+    <div class="table-wrap" role="region" aria-label="Comparison counts" tabindex="0"><table><caption>Comparison rows by change state</caption><thead>{{Summary}}</tbody></table></div>
+  </section>
+  <section aria-label="Operating system comparison">{{operatingSystem}}</section>
+  <section aria-label="Component comparison">{{components}}</section>
+  <section id="software-table" aria-labelledby="software-title">
+    <h2 id="software-title">Machine-wide software comparison</h2>
+    <div class="controls" hidden>
+      <label for="software-search">Search</label><input id="software-search" type="search" placeholder="Name, publisher, version">
+      <label for="software-state">Status</label><select id="software-state"><option value="">All states</option>{{Filters}}</select>
+      <label><input id="hide-unchanged" type="checkbox"> Hide unchanged</label>
+      <span id="software-visible" class="muted" role="status"></span>
+    </div>
+    {{installedSoftware}}
+  </section>
+  <section aria-label="Provisioned package comparison">{{provisionedPackages}}</section>
+  <section aria-label="Hotfix observation comparison">{{hotfixes}}</section>
+  <section aria-labelledby="evidence">
+    <h2 id="evidence">Source evidence and provenance</h2>
+    <div class="grid">
+      <div><details><summary>Baseline evidence</summary><div>{{baselineEvidence}}</div></details>
+      <details><summary>Baseline provenance tags</summary><div>{{baselineProvenance}}</div></details></div>
+      <div><details><summary>Candidate evidence</summary><div>{{candidateEvidence}}</div></details>
+      <details><summary>Candidate provenance tags</summary><div>{{candidateProvenance}}</div></details></div>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const section = document.getElementById('software-table');
+  const rows = Array.from(section.querySelectorAll('tbody tr[data-state]'));
+  const search = document.getElementById('software-search');
+  const state = document.getElementById('software-state');
+  const hideUnchanged = document.getElementById('hide-unchanged');
+  const count = document.getElementById('software-visible');
+  const text = rows.map(row => row.textContent.toLowerCase());
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let shown = 0;
+    rows.forEach((row, index) => {
+      const status = row.dataset.state;
+      row.hidden = !text[index].includes(query) || (state.value !== '' && status !== state.value)
+        || (hideUnchanged.checked && status === 'Unchanged');
+      shown += row.hidden ? 0 : 1;
+    });
+    count.textContent = `${shown} of ${rows.length} comparison rows`;
+  }
+  search.addEventListener('input', filter);
+  state.addEventListener('change', filter);
+  hideUnchanged.addEventListener('change', filter);
+  section.querySelector('.controls').hidden = false;
+  filter();
+})();
+</script>
+</body>
+</html>

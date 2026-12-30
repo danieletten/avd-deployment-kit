@@ -1,0 +1,52 @@
+/archive/
+
+# Private parameter overrides and their backups
+*.local.bicepparam*
+*.local.json
+
+# Compiled templates and parameters (can contain secrets)
+main.json
+gallery.json
+*.parameters.json
+
+# Local deployment and validation reports
+whatif*.json
+whatif*.html
+whatif*.md
+candidate*.json
+comparison.json
+comparison.html
+inventory.json
+
+# Logs, transcripts and temporary files
+*.log
+PowerShell_transcript*.txt
+*.tmp
+*.bak
+
+# Credentials, certificates and private keys
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.publishsettings
+id_rsa*
+id_ed25519*
+
+# Local environment files and tool state
+.env
+.env.*
+!.env.example
+.azure/
+
+# Operating system and editor temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+.history/
+.$*
+~$*

@@ -1,0 +1,29 @@
+name: Bug report
+description: Report an unexpected result with a minimal reproduction.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For suspected vulnerabilities, follow the security policy under Security → Policy.
+        Omit credentials, identifiers, private names, raw logs and parameter files.
+  - type: textarea
+    id: context
+    attributes:
+      label: Which component and revision did you use?
+      description: Include the profile, deployment model, region and relevant tool versions.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: List the smallest steps using sample names and placeholders.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Identify the failing stage and include only the redacted error code and relevant message.
+    validations:
+      required: true
